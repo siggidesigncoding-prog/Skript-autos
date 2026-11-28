@@ -89,6 +89,22 @@ Aktion „Programm starten": `python`, Argumente `suche.py`, Starten in: dein Or
 - Das Skript fragt langsam ab (2 s Pause) und ist nur für den privaten Gebrauch gedacht.
 - mobile.de ist nicht dabei, weil die Seite automatische Abfragen blockiert.
 
+## ETF-Finder – `etf.py`
+
+Zweites, eigenständiges Skript (braucht nur Python, für `--live` zusätzlich `requests`):
+
+```bash
+python etf.py                          # Rangliste: Welt-ETFs, Schwellenländer, Sicherheitsbausteine
+python etf.py liste --live             # dazu Kursentwicklung 1/3/5 Jahre (Yahoo Finance)
+python etf.py plan                     # Fragen beantworten -> Portfolio-Vorschlag + Sparplan
+python etf.py rechner --rate 200 --jahre 25 --aktien 90
+python etf.py anleitung                # Schritt für Schritt: Depot, Sparplan, typische Fehler
+```
+
+Die Punkte setzen sich aus Kosten (TER), Streuung, Fondsgröße, Alter und Replikation zusammen –
+**nicht** aus der vergangenen Rendite. Die Fondsdaten stehen oben in `etf.py` (`ETFS = [...]`)
+und sind Richtwerte: vor dem Kauf per ISIN auf justetf.com prüfen. Keine Anlageberatung.
+
 ## Tests
 
 ```bash
