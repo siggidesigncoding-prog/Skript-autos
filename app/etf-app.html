@@ -1,0 +1,209 @@
+<title>ETF-Sparplan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool, calm and exact
+   IDEA the cover of an annual report: one big result, one big chart
+   PICTURE the savings plan growing as a solid vermilion mass, paid-in as a black step line
+   COLOUR white, black ink, vermilion #ff4a1c; night vermilion on #120d0b
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT laptop: title+figures across, chart left 2/3, controls right; phone: title, chart, controls, sticky result */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#0b0b0b,#f6efe9);--mut:light-dark(#5d5753,#b3a89f);--acc:light-dark(#ff4a1c,#ff6a3d);--accsoft:light-dark(#ffd9cc,#4a2117);--line:light-dark(#e4dfdb,#33281f);--panel:light-dark(#faf7f5,#1b1410);--warn:light-dark(#fff1d6,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.lead{color:var(--mut);margin:8px 0 0;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px}
+.figs div span{display:block}
+.figs div span:first-child{color:var(--mut);font-size:13px}
+.big{font-size:clamp(28px,4.5vw,44px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.big.acc{color:var(--acc)}
+.main{display:grid;gap:24px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Instrument Sans",sans-serif;fill:var(--mut)}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:16px;align-content:start}
+.ctl label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{font:600 14px "Instrument Sans",sans-serif;background:none;color:var(--ink);border:0;padding:10px 4px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:500!important}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.warn{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+.mix{display:flex;height:44px;border-radius:6px;overflow:hidden;margin:14px 0 8px}
+.mix div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.alloc{display:grid;gap:8px}
+.alloc div{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.alloc b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.alloc small{grid-column:3;color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button{font:600 14px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.etf{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.etf .rk{font:800 26px "Sofia Sans Condensed",sans-serif;color:var(--acc)}
+.etf .nm b{font-size:17px}
+.etf .nm small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.etf .sc{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.etf .sc b{font:800 24px "Sofia Sans Condensed",sans-serif}
+.bar{grid-column:2/4;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));counter-reset:s;margin-top:14px}
+.steps section{border-top:3px solid var(--ink);padding-top:10px}
+.steps h3{margin:0 0 4px;font-size:18px}
+.steps p{margin:0;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+a{color:inherit}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,auto)}.figs div:first-child{grid-column:1/3}.fig{min-height:280px}.etf .nm b{font-size:16px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Dein ETF-Sparplan</h1><p class="lead">Regler bewegen, Vorschlag ansehen. Allgemeine Infos, keine Anlageberatung.</p></div>
+    <div class="figs">
+      <div><span>Nach <b id="fJ">25</b> Jahren (mittel)</span><span class="big acc" id="fMid">–</span></div>
+      <div><span>Eingezahlt</span><span class="big" id="fIn">–</span></div>
+      <div><span>Spanne schlecht–gut</span><span class="big" id="fRange" style="font-size:clamp(20px,3vw,28px)">–</span></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="fig" id="chart" role="img" aria-label="Wachstum des Sparplans"></div>
+    <form class="ctl" id="form">
+      <label><span class="row">Sparrate pro Monat <b id="vRate"></b></span><input type="range" id="rate" min="25" max="1500" step="25" value="200"></label>
+      <label><span class="row">Startbetrag <b id="vStart"></b></span><input type="range" id="start" min="0" max="50000" step="500" value="1000"></label>
+      <label><span class="row">Anlagedauer <b id="vJahre"></b></span><input type="range" id="jahre" min="1" max="40" step="1" value="25"></label>
+      <div><div class="row" style="font-weight:600;font-size:15px;margin-bottom:6px">Wie viel Verlust hältst du aus?</div>
+        <div class="seg r4" id="risk"><button type="button" data-v="30">-10 %</button><button type="button" data-v="60">-25 %</button><button type="button" data-v="90" aria-pressed="true">-40 %</button><button type="button" data-v="100">alles</button></div></div>
+      <div><div class="row" style="font-weight:600;font-size:15px;margin-bottom:6px">Aufbau</div>
+        <div class="seg" id="var"><button type="button" data-v="1" aria-pressed="true">1 Welt-ETF</button><button type="button" data-v="2">World + EM</button></div></div>
+      <label class="chk"><input type="checkbox" id="notg" checked> Notgroschen (3–6 Monatsausgaben) ist da</label>
+      <label class="chk"><input type="checkbox" id="schuld"> Ich habe Dispo- oder Kreditkartenschulden</label>
+      <div id="warns"></div>
+    </form>
+  </div>
+</div></div>
+
+<div class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2 id="mixTitle">Vorschlag</h2>
+  <p class="lead" id="mixLead"></p>
+  <div class="mix" id="mix"></div>
+  <div class="alloc" id="alloc"></div>
+</div></div>
+
+<div class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Breite Welt-ETFs schneiden am besten ab</h2>
+  <p class="lead">Punkte aus Kosten (30), Streuung (35), Fondsgröße (20), Alter (10) und physischer Nachbildung (5). Vergangene Rendite zählt bewusst nicht.</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <p class="note">Richtwerte (TER, Volumen in Mrd. €, Anzahl Wertpapiere ca.). Vor dem Kauf per ISIN auf justetf.com prüfen.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>So fängst du an</h2>
+  <div class="steps">
+    <section><h3>1. Fundament</h3><p>Notgroschen aufs Tagesgeld, teure Schulden zuerst tilgen. Nur Geld anlegen, das du 10+ Jahre nicht brauchst.</p></section>
+    <section><h3>2. Depot eröffnen</h3><p>Broker mit kostenlosen ETF-Sparplänen (z. B. Trade Republic, Scalable, ING, comdirect). Freistellungsauftrag: 1.000 € Erträge im Jahr steuerfrei.</p></section>
+    <section><h3>3. ETF wählen</h3><p>Ein Welt-ETF oder MSCI World + Schwellenländer (70/30). TER unter 0,3 %, Volumen über 500 Mio. €, thesaurierend ist am bequemsten.</p></section>
+    <section><h3>4. Sparplan anlegen</h3><p>ISIN beim Broker suchen, festen Betrag monatlich einrichten. Klein anfangen ist besser als gar nicht.</p></section>
+    <section><h3>5. Durchhalten</h3><p>Crashs von -30 bis -50 % kommen alle paar Jahre. Nicht verkaufen: Der Sparplan kauft dann günstig. Einmal im Jahr reinschauen.</p></section>
+    <section><h3>Typische Fehler</h3><p>Der besten 1-Jahres-Rendite hinterherlaufen, fünf ETFs mit fast demselben Inhalt, Panikverkauf, teure Bankfonds mit 1,5–2 % Kosten.</p></section>
+  </div>
+</div></div>
+
+<script>
+{
+const ETFS=[
+["VWCE","Vanguard FTSE All-World (Acc)","IE00BK5BQT80","welt",.19,25,3900,49,2019,"thesaurierend","physisch","Industrie- und Schwellenländer in einem ETF"],
+["VGWL","Vanguard FTSE All-World (Dist)","IE00B3RBWM25","welt",.19,15,3900,49,2012,"ausschüttend","physisch","wie VWCE, zahlt Dividenden aus"],
+["SPYI","SPDR MSCI ACWI IMI","IE00B3YLTY66","welt",.17,5,9000,47,2011,"thesaurierend","physisch","breiteste Streuung inkl. Small Caps"],
+["IUSQ","iShares MSCI ACWI","IE00B6R52259","welt",.20,18,2500,47,2011,"thesaurierend","physisch","Industrie- und Schwellenländer"],
+["EUNL","iShares Core MSCI World","IE00B4L5Y983","welt",.20,95,1400,23,2009,"thesaurierend","physisch","nur Industrieländer, mit EM kombinieren"],
+["XDWD","Xtrackers MSCI World 1C","IE00BJ0KDQ92","welt",.12,15,1400,23,2019,"thesaurierend","physisch","gleicher Index wie EUNL, günstiger"],
+["IS3N","iShares Core MSCI EM IMI","IE00BKM4GZ66","em",.18,22,3200,24,2014,"thesaurierend","physisch","Standard-Ergänzung zum MSCI World"],
+["XMME","Xtrackers MSCI Emerging Markets 1C","IE00BTJRMP35","em",.18,7,1200,24,2017,"thesaurierend","physisch","nur große und mittlere Firmen"],
+["SXR8","iShares Core S&P 500","IE00B5BMR087","region",.07,100,500,1,2010,"thesaurierend","physisch","sehr günstig, aber nur USA"],
+["EUNK","iShares Core MSCI Europe","IE00B4K48X80","region",.12,10,420,15,2009,"thesaurierend","physisch","nur Europa"],
+["SXRV","iShares Nasdaq 100","IE00B53SZB19","region",.30,15,100,1,2010,"thesaurierend","physisch","Tech-lastig, stark schwankend"],
+["XEON","Xtrackers EUR Overnight Rate Swap 1C","LU0290358497","sicher",.10,18,1,1,2007,"thesaurierend","synthetisch","wie Tagesgeld im Depot"],
+["EUNH","iShares Core Euro Government Bond","IE00B4WXJJ64","sicher",.07,3,350,10,2009,"ausschüttend","physisch","Euro-Staatsanleihen, zinsabhängig"]
+].map(a=>({t:a[0],n:a[1],isin:a[2],k:a[3],ter:a[4],vol:a[5],pos:a[6],land:a[7],jahr:a[8],ertrag:a[9],rep:a[10],note:a[11]}));
+const BY=Object.fromEntries(ETFS.map(e=>[e.t,e]));
+const KAT={welt:"Welt",em:"Schwellenländer",region:"Einzelregionen",sicher:"Sicher"};
+const COL={VWCE:"var(--acc)",EUNL:"var(--acc)",IS3N:"#b8321a",XEON:"#6d6660"};
+const score=e=>{const k=Math.max(0,1-e.ter/.5),s=e.k==="sicher"?1:Math.min(1,Math.min(e.pos,4000)/8000+Math.min(e.land,45)/90),g=Math.min(1,e.vol/10),a=Math.min(1,(2026-e.jahr)/10),p=e.rep==="physisch"?1:.7;return Math.round(100*(.3*k+.35*s+.2*g+.1*a+.05*p))};
+const eur=x=>Math.round(x).toLocaleString("de-DE")+" €";
+const kEur=x=>x>=1e6?(x/1e6).toLocaleString("de-DE",{maximumFractionDigits:2})+" Mio. €":eur(x);
+const pct=x=>x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+const $=id=>document.getElementById(id);
+const st={risk:90,v:1,kat:"welt"};
+
+function plan(){
+  const J=+$("jahre").value;let a=st.risk;
+  if(J<5)a=Math.min(a,30);else if(J<10)a=Math.min(a,70);
+  const teile=(st.v===1?[["VWCE",a]]:[["EUNL",Math.round(a*.7)],["IS3N",a-Math.round(a*.7)]]);
+  if(a<100)teile.push(["XEON",100-a]);
+  const ter=teile.reduce((s,[t,p])=>s+BY[t].ter*p,0)/100;
+  return{a,teile:teile.filter(x=>x[1]>0),ter};
+}
+function sim(rate,start,J,rPa){const r=(1+rPa/100)**(1/12)-1;let w=start;const out=[start];for(let m=1;m<=J*12;m++){w=w*(1+r)+rate;if(m%12===0)out.push(w)}return out}
+
+function update(){
+  const rate=+$("rate").value,start=+$("start").value,J=+$("jahre").value,p=plan();
+  $("vRate").textContent=eur(rate);$("vStart").textContent=eur(start);$("vJahre").textContent=J+(J===1?" Jahr":" Jahre");$("fJ").textContent=J;
+  const mixR=r=>(p.a*r+(100-p.a)*2)/100-p.ter;
+  const S={lo:sim(rate,start,J,mixR(3)),mid:sim(rate,start,J,mixR(6)),hi:sim(rate,start,J,mixR(8))};
+  const paid=Array.from({length:J+1},(_,i)=>start+rate*12*i);
+  $("fMid").textContent=kEur(S.mid[J]);$("fIn").textContent=kEur(paid[J]);$("fRange").textContent=kEur(S.lo[J])+" – "+kEur(S.hi[J]);
+  draw(S,paid,J);
+  const w=[];
+  if(!$("notg").checked)w.push("Erst den Notgroschen aufbauen. Sonst musst du im Crash verkaufen, wenn etwas kaputtgeht.");
+  if($("schuld").checked)w.push("Dispo und Kreditkarte kosten 10–15 % Zinsen, mehr als ETFs bringen. Erst tilgen.");
+  if(J<10&&st.risk>p.a)w.push(`Bei ${J} Jahren Anlagedauer ist der Aktienanteil auf ${p.a} % begrenzt.`);
+  $("warns").innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join("");
+  $("mixTitle").textContent=`${p.a} % Aktien, ${100-p.a} % sicher`;
+  $("mixLead").textContent=`Gesamtkosten ca. ${pct(p.ter)} im Jahr. Annahme: Aktien 3/6/8 % p.a., sicherer Teil 2 %. Zwischendurch sind Jahre mit -40 % normal.`;
+  $("mix").innerHTML=p.teile.map(([t,a])=>`<div style="width:${a}%;background:${COL[t]}">${a>=12?t+" "+a+" %":""}</div>`).join("");
+  $("alloc").innerHTML=p.teile.map(([t,a])=>{const e=BY[t];return`<div><b>${a} %</b><b>${eur(rate*a/100)}/Monat</b><span><b>${e.t}</b> ${e.n}</span><small>ISIN ${e.isin} · TER ${pct(e.ter)} · ${e.note}</small></div>`}).join("");
+}
+
+function draw(S,paid,J){
+  const s=$("chart"),W=s.clientWidth,H=s.clientHeight,mL=8,mR=W<520?78:90,mT=24,mB=28;
+  const max=S.hi[J]*1.04,x=i=>mL+(W-mL-mR)*i/Math.max(J,1),y=v=>mT+(H-mT-mB)*(1-v/max);
+  const line=a=>a.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const area=a=>line(a)+`L${x(J)},${y(0)}L${x(0)},${y(0)}Z`;
+  const band=line(S.hi)+S.lo.map((v,i)=>[i,v]).reverse().map(([i,v])=>`L${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("")+"Z";
+  let step="";paid.forEach((v,i)=>{step+=(i?`H${x(i).toFixed(1)}V${y(v).toFixed(1)}`:`M${x(0)},${y(v).toFixed(1)}`)});
+  const tick=10**Math.floor(Math.log10(max/3||1));const t=[1,2,5].map(m=>m*tick).find(v=>max/v<=5)||tick*10;
+  let grid="";for(let v=t;v<max;v+=t)grid+=`<line x1="${mL}" x2="${W-mR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${mL}" y="${y(v)-5}">${kEur(v)}</text>`;
+  const every=J>20?(W<520?10:5):J>8?(W<520?5:2):1;let xs="";for(let i=0;i<=J;i+=every)xs+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?"start":"middle"}">${i===0?"heute":i+" J."}</text>`;
+  const lab=(v,txt,c,dy)=>`<text x="${x(J)+6}" y="${y(v)+dy}" style="fill:${c};font-weight:600">${txt}</text>`;
+  const yMid=y(S.mid[J]),yPaid=y(paid[J]);const sep=Math.abs(yMid-yPaid)<18?(yPaid>yMid?9:-9):0;
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${grid}<path d="${band}" fill="var(--accsoft)"/><path d="${area(S.mid)}" fill="var(--acc)"/><path d="${step}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${mL}" x2="${W-mR}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>${xs}${lab(S.hi[J],"gut",'var(--mut)',4)}${lab(S.mid[J],"mittel","var(--acc)",4-sep)}${lab(paid[J],"eingezahlt","var(--ink)",4+sep)}</svg>`;
+}
+
+function list(){
+  $("tabs").innerHTML=Object.entries(KAT).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===st.kat}">${n}</button>`).join("");
+  const es=ETFS.filter(e=>e.k===st.kat).map(e=>({...e,p:score(e)})).sort((a,b)=>b.p-a.p);
+  $("list").innerHTML=es.map((e,i)=>`<div class="etf"><span class="rk">${i+1}</span><span class="nm"><b>${e.t}</b> ${e.n}<small>${e.isin} · TER ${pct(e.ter)} · ${e.vol} Mrd. € · ${e.pos.toLocaleString("de-DE")} Werte · ${e.ertrag} · ${e.note}</small></span><span class="sc"><b>${e.p}</b> Pkt.</span><span></span><span class="bar"><i style="width:${e.p}%"></i></span></div>`).join("");
+}
+
+function seg(id,key){$(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st[key]=+b.dataset.v;[...$(id).children].forEach(c=>c.setAttribute("aria-pressed",c===b));update()})}
+seg("risk","risk");seg("var","v");
+$("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st.kat=b.dataset.k;list()});
+$("form").addEventListener("input",update);$("form").addEventListener("submit",e=>e.preventDefault());
+const ro=new ResizeObserver(update);ro.observe($("chart"));
+list();update();
+}
+</script>

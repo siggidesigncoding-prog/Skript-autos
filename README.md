@@ -101,6 +101,9 @@ python etf.py rechner --rate 200 --jahre 25 --aktien 90
 python etf.py anleitung                # Schritt für Schritt: Depot, Sparplan, typische Fehler
 ```
 
+**Auf dem Handy:** https://claude.ai/artifact/AdAtVXWGKEkoKLKL5rD3vp (Quelltext in
+`app/etf-app.html`) – Sparplan-Rechner, Portfolio-Vorschlag, Rangliste und Anleitung, ohne Installation.
+
 Die Punkte setzen sich aus Kosten (TER), Streuung, Fondsgröße, Alter und Replikation zusammen –
 **nicht** aus der vergangenen Rendite. Die Fondsdaten stehen oben in `etf.py` (`ETFS = [...]`)
 und sind Richtwerte: vor dem Kauf per ISIN auf justetf.com prüfen. Keine Anlageberatung.
