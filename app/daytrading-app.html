@@ -1,0 +1,271 @@
+<title>Daytrading-Check Gold</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sober risk tool for a private trader
+   IDEA a trading desk's risk sheet: what one year of your rules does to the account
+   PICTURE fan of simulated account curves, losers red, winners gold, median bold
+   COLOUR white / night #12100c, ink, gold #b07d12, loss red #c8321e
+   TYPE Sofia Sans Condensed 800 + Instrument Sans (same family as the ETF app)
+   LAYOUT laptop: finding + figures across, chart 2/3 left, controls right; phone: title, figures, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12100c);--ink:light-dark(#0d0b08,#f4efe6);--mut:light-dark(#5f5a52,#b3aa9c);--gold:light-dark(#b07d12,#e0a83a);--goldsoft:light-dark(#f6e7c4,#3d2f12);--red:light-dark(#c8321e,#f0644c);--redsoft:light-dark(#fbe1dc,#45201a);--line:light-dark(#e6e1d8,#332d24);--panel:light-dark(#faf8f3,#1b1812);--warn:light-dark(#fff1d6,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5.5vw,50px)}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+h3{margin:0 0 4px;font-size:18px}
+.lead{color:var(--mut);margin:8px 0 0;max-width:66ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px 24px;margin-top:18px}
+.figs span{display:block;color:var(--mut);font-size:13px}
+.big{font-size:clamp(26px,4vw,40px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:var(--gold)}.neg{color:var(--red)}
+.main{display:grid;gap:24px;margin-top:20px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Instrument Sans",sans-serif;fill:var(--mut)}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;align-content:start}
+.ctl label{display:grid;gap:2px;font-weight:600;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-weight:400;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button,.btn{font:500 14px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:38px;cursor:pointer}
+.warn{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+.calc{display:grid;gap:24px}
+@media(min-width:800px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.fields input,.fields select{font:16px "Instrument Sans",sans-serif;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.full{grid-column:1/-1}
+.res{border-top:3px solid var(--ink)}
+.res div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.res b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.res .key b{font:800 24px "Sofia Sans Condensed",sans-serif}
+.day{position:relative;margin:26px 0 8px}
+.lane{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:10px;margin-bottom:6px}
+.lane span{font-size:14px;font-weight:600}
+.track{position:relative;height:30px;background:var(--panel);border-radius:4px}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;display:flex;align-items:center;padding-left:6px;font:600 12px "Instrument Sans";font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.hours{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;font-size:13px;color:var(--mut)}
+.hours div{position:relative;height:18px}
+.hours em{position:absolute;transform:translateX(-50%);font-style:normal}
+.ev{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0}
+.ev li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.ev b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+.v{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.v.g{background:var(--goldsoft)}.v.r{background:var(--redsoft)}.v.n{background:var(--panel);border:1px solid var(--line)}
+.cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:14px}
+.cols section{border-top:3px solid var(--ink);padding-top:10px}
+.cols p{margin:0;color:var(--mut)}
+.stat{font:800 44px "Sofia Sans Condensed",sans-serif;color:var(--red);line-height:1}
+.note{color:var(--mut);font-size:13px;margin-top:16px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.stack td:first-child{font-weight:700;font-size:17px}.stack td:first-child::before{content:none}.fig{min-height:300px}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1 id="title">Daytrading-Check</h1>
+  <p class="lead" id="sub">Trag deine Werte ein. Die App spielt 1.000 mögliche Jahre mit deinen Regeln durch. Keine Kauf-Signale, keine Anlageberatung.</p>
+  <div class="figs">
+    <div><span>Jahre im Minus</span><b class="big neg" id="fLoss">–</b></div>
+    <div><span>Kontostand nach 1 Jahr (Median)</span><b class="big" id="fMed">–</b></div>
+    <div><span>Gewinn je Trade nach Kosten</span><b class="big" id="fExp">–</b></div>
+    <div><span>Nötige Trefferquote</span><b class="big" id="fBe">–</b></div>
+  </div>
+  <div class="main">
+    <div class="fig" id="chart" role="img" aria-label="Simulierte Kontoverläufe über ein Jahr"></div>
+    <form class="ctl" id="form">
+      <div class="pre" id="presets"><button type="button" data-p="42,1.3,15">Typischer Anfänger</button><button type="button" data-p="45,1.5,10">Knapp drüber</button><button type="button" data-p="50,1.6,8">Sehr gut (selten)</button></div>
+      <label><span class="row">Startkapital <b id="vKap"></b></span><input type="range" id="kap" min="500" max="50000" step="500" value="5000"></label>
+      <label><span class="row">Risiko pro Trade <b id="vRisk"></b></span><input type="range" id="risk" min="0.25" max="5" step="0.25" value="1"><span class="hint">Anteil vom Konto, den du verlierst, wenn der Stop greift</span></label>
+      <label><span class="row">Trefferquote <b id="vWin"></b></span><input type="range" id="win" min="25" max="75" step="1" value="42"></label>
+      <label><span class="row">Chance-Risiko (CRV) <b id="vCrv"></b></span><input type="range" id="crv" min="0.5" max="4" step="0.1" value="1.3"><span class="hint">Gewinn bei Treffer im Verhältnis zum Verlust bei Stop</span></label>
+      <label><span class="row">Kosten pro Trade <b id="vCost"></b></span><input type="range" id="cost" min="0" max="40" step="1" value="15"><span class="hint">Spread + Gebühren in % deines Risikos. Gold: 0,40 $ Spread bei 4 $ Stop = 10 %</span></label>
+      <label><span class="row">Trades pro Tag <b id="vTpd"></b></span><input type="range" id="tpd" min="1" max="10" step="1" value="3"></label>
+      <div id="warns"></div>
+    </form>
+  </div>
+</div></div>
+
+<div class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Positionsgröße für Gold</h2>
+  <p class="lead">Wie viel du kaufen darfst, damit ein Stop nur dein geplantes Risiko kostet. Aktuellen Kurs vom Broker eintragen, die Startwerte sind ein Beispiel.</p>
+  <div class="calc" style="margin-top:16px">
+    <form class="fields" id="pform">
+      <label class="full">Produkt<select id="inst"><option value="1">Gold-CFD XAU/USD (1 Unze)</option><option value="10">Micro-Future MGC (10 Unzen)</option><option value="100">Future GC (100 Unzen)</option></select></label>
+      <label>Konto (€)<input type="number" inputmode="decimal" id="pk" value="5000"></label>
+      <label>Risiko (%)<input type="number" inputmode="decimal" id="pr" value="1" step="0.25"></label>
+      <label>Einstieg ($)<input type="number" inputmode="decimal" id="pe" value="4000" step="0.1"></label>
+      <label>Stop ($)<input type="number" inputmode="decimal" id="ps" value="3990" step="0.1"></label>
+      <label>Ziel ($)<input type="number" inputmode="decimal" id="pz" value="4015" step="0.1"></label>
+      <label>Spread ($/Unze)<input type="number" inputmode="decimal" id="psp" value="0.4" step="0.05"></label>
+      <label class="full">EUR/USD-Kurs<input type="number" inputmode="decimal" id="pfx" value="1.15" step="0.01"></label>
+    </form>
+    <div>
+      <div class="res" id="pres"></div>
+      <div id="pwarn" style="margin-top:12px;display:grid;gap:8px"></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Gold bewegt sich am meisten zwischen 14 und 18 Uhr</h2>
+  <p class="lead">Dann sind London und New York gleichzeitig offen: enge Spreads, viel Umsatz, klare Bewegungen. Zeiten in deutscher Zeit (MEZ). In den Wochen um die Zeitumstellung (März, Oktober/November) verschieben sich die US-Zeiten um eine Stunde.</p>
+  <div class="day" id="day"></div>
+  <ul class="ev">
+    <li><b>01–09</b><span>Asien: ruhiger, oft Seitwärtsbewegung. Für Daytrading meist wenig ergiebig.</span></li>
+    <li><b>09:00</b><span>London öffnet. Erste größere Bewegungen.</span></li>
+    <li><b>11:30</b><span>LBMA-Goldpreis (Vormittagsfixing in London).</span></li>
+    <li><b>14:30</b><span>US-Wirtschaftsdaten: Arbeitsmarkt (1. Freitag im Monat), Inflation (CPI). Hier springt Gold oft um 10–30 $ in Sekunden. Spreads werden kurz weit.</span></li>
+    <li><b>15:30</b><span>US-Aktienbörse öffnet. Höchster Umsatz des Tages.</span></li>
+    <li><b>16:00</b><span>LBMA-Goldpreis (Nachmittagsfixing).</span></li>
+    <li><b>20:00</b><span>Zinsentscheid der US-Notenbank (8× im Jahr, mittwochs). Starke Ausschläge.</span></li>
+    <li><b>23–24</b><span>Tägliche Handelspause bei CFDs und Futures. Freitagabend bis Montag geschlossen.</span></li>
+  </ul>
+</div></div>
+
+<div class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Womit Daytrading am ehesten Sinn ergibt</h2>
+  <p class="lead">Gute Kandidaten sind sehr liquide Märkte mit niedrigen Kosten im Verhältnis zur täglichen Bewegung. Gold gehört dazu, große Indizes auch. Werte sind typische Bereiche.</p>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Markt</th><th>Kosten (Spread)</th><th>Bewegung am Tag</th><th>Beste Zeit</th><th>Urteil</th></tr></thead><tbody id="markets"></tbody></table></div>
+  <h3 style="margin-top:28px">Und über welches Produkt?</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Produkt</th><th>Hebel</th><th>Kosten</th><th>Größtes Risiko</th><th>Urteil</th></tr></thead><tbody id="products"></tbody></table></div>
+  <p class="note">Steuern (Deutschland): Gewinne kosten 25 % Abgeltungsteuer plus Soli (ca. 26,4 %), ggf. Kirchensteuer. Die frühere 20.000-€-Grenze für Verluste aus Termingeschäften wurde Ende 2024 abgeschafft.</p>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Die meisten Daytrader verlieren Geld</h2>
+  <div class="cols">
+    <section><div class="stat">97 %</div><p>der Brasilianer, die über 300 Tage Futures daytradeten, machten Verlust. Nur 1,1 % verdienten mehr als den Mindestlohn (Chague u. a., 2019).</p></section>
+    <section><div class="stat">&lt; 1 %</div><p>der Daytrader in Taiwan waren über Jahre verlässlich profitabel (Barber u. a., Studie über 15 Jahre Börsendaten).</p></section>
+    <section><div class="stat">70–80 %</div><p>der Privatkonten verlieren mit CFDs. Diese Zahl müssen Broker in der EU auf ihrer Website angeben.</p></section>
+  </div>
+  <h2 style="margin-top:36px">Wenn du es trotzdem versuchen willst</h2>
+  <div class="cols">
+    <section><h3>1. Erst üben</h3><p>3 Monate oder 100 Trades im Demokonto. Jeden Trade notieren: Grund, Einstieg, Stop, Ziel, Ergebnis.</p></section>
+    <section><h3>2. Deine echten Zahlen prüfen</h3><p>Trefferquote und CRV aus dem Demo-Journal oben eintragen. Liegen die meisten Jahre im Minus, nicht mit echtem Geld starten.</p></section>
+    <section><h3>3. Nur Spielgeld</h3><p>Höchstens 5–10 % deines Vermögens, das du komplett verlieren kannst. Der ETF-Sparplan läuft unabhängig weiter.</p></section>
+    <section><h3>4. Feste Regeln</h3><p>Max. 1 % Risiko pro Trade. Immer mit Stop. Bei -3 % am Tag ist Schluss. Kein Trade direkt vor 14:30-Daten, wenn er nicht geplant ist.</p></section>
+    <section><h3>5. Ein Markt, eine Zeit</h3><p>Zum Beispiel nur Gold oder nur ein großer Index, nur 14–18 Uhr. Wenige Trades mit Plan statt vieler aus Langeweile.</p></section>
+    <section><h3>6. Ehrlich bleiben</h3><p>Nach 6 Monaten echter Trades Bilanz ziehen, inklusive Kosten und Steuern. Schlägt es den ETF nicht, aufhören.</p></section>
+  </div>
+  <p class="note">Allgemeine Informationen, keine Anlageberatung. Die Simulation nimmt an, dass jeder Trade unabhängig ist. In der Wirklichkeit kommen Pechsträhnen, Slippage und Fehler aus Emotionen dazu.</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=x=>Math.round(x).toLocaleString("de-DE")+" €";
+const num=(x,d=2)=>x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const SIM=["kap","risk","win","crv","cost","tpd"],POS=["inst","pk","pr","pe","ps","pz","psp","pfx"];
+try{const s=JSON.parse(localStorage.getItem("daytrading-check")||"{}");[...SIM,...POS].forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+function save(){try{const s={};[...SIM,...POS].forEach(k=>s[k]=$(k).value);localStorage.setItem("daytrading-check",JSON.stringify(s))}catch(e){}}
+
+function rng(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+let last=null;
+function simulate(){
+  const K=+$("kap").value,r=+$("risk").value/100,p=+$("win").value/100,c=+$("crv").value,k=+$("cost").value/100,n=Math.min(2500,+$("tpd").value*250);
+  const rand=rng(424242),ends=[],show=[],step=Math.max(1,Math.floor(n/120));
+  let ruin=0;
+  for(let i=0;i<1000;i++){
+    let e=K;const path=i<70?[e]:null;
+    for(let t=1;t<=n;t++){
+      if(e>K*.1){const risk=e*r;e+=rand()<p?risk*(c-k):-risk*(1+k)}
+      if(path&&(t%step===0||t===n))path.push(e);
+    }
+    if(e<=K*.1)ruin++;
+    ends.push(e);if(path)show.push(path);
+  }
+  ends.sort((a,b)=>a-b);
+  const exp=p*c-(1-p)-k,be=(1+k)/(c+1);
+  return{K,n,step,ends,show,ruin,exp,be,loss:ends.filter(x=>x<K).length/10,med:ends[500],p10:ends[100],p90:ends[900],r};
+}
+function update(){
+  $("vKap").textContent=eur(+$("kap").value);$("vRisk").textContent=num(+$("risk").value)+" %";$("vWin").textContent=$("win").value+" %";
+  $("vCrv").textContent="1 : "+num(+$("crv").value,1);$("vCost").textContent=$("cost").value+" %";$("vTpd").textContent=$("tpd").value+" ("+(+$("tpd").value*250).toLocaleString("de-DE")+" im Jahr)";
+  const s=last=simulate();
+  $("fLoss").textContent=num(s.loss,0)+" %";
+  $("fMed").textContent=eur(s.med);$("fMed").className="big "+(s.med<s.K?"neg":"pos");
+  $("fExp").textContent=(s.exp>=0?"+":"")+eur(s.exp*s.K*s.r);$("fExp").className="big "+(s.exp<0?"neg":"pos");
+  $("fBe").textContent=num(s.be*100,0)+" %";
+  $("title").textContent=s.loss>=50?`${num(s.loss,0)} von 100 Jahren enden im Minus`:`Mit diesen Werten wären ${num(100-s.loss,0)} von 100 Jahren im Plus`;
+  const w=[];
+  if(s.exp<0)w.push(`Mit ${$("win").value} % Treffern und CRV 1 : ${num(+$("crv").value,1)} verlierst du nach Kosten im Schnitt bei jedem Trade. Nötig wären mindestens ${num(s.be*100,0)} % Treffer.`);
+  if(s.ruin>0)w.push(`In ${num(s.ruin/10,1)} % der Jahre ist das Konto um über 90 % eingebrochen.`);
+  if(s.exp>.15)w.push("So einen Vorteil halten nur sehr wenige Trader ein ganzes Jahr durch. Prüf deine Zahlen mit mindestens 100 Demo-Trades.");
+  if(+$("risk").value>2)w.push("Mehr als 2 % Risiko pro Trade: schon 10 Verluste in Folge kosten dann ein Fünftel des Kontos oder mehr.");
+  $("warns").innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join("");
+  draw();save();
+}
+function draw(){
+  const s=last,el=$("chart"),W=el.clientWidth,H=el.clientHeight;if(!s||!W)return;
+  const mL=8,mR=W<520?74:96,mT=16,mB=28;
+  const all=s.show.flat(),hi=Math.max(s.K*1.3,Math.min(Math.max(...all),s.p90*1.4)),lo=0;
+  const pts=s.show[0].length-1,x=i=>mL+(W-mL-mR)*i/pts,y=v=>mT+(H-mT-mB)*(1-(Math.min(v,hi)-lo)/(hi-lo));
+  const line=a=>a.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const tick=10**Math.floor(Math.log10(hi/3)),t=[1,2,5].map(m=>m*tick).find(v=>hi/v<=5)||tick*10;
+  let g="";for(let v=t;v<hi;v+=t)g+=`<line x1="${mL}" x2="${W-mR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${mL}" y="${y(v)-5}">${eur(v)}</text>`;
+  const paths=s.show.map(a=>`<path d="${line(a)}" fill="none" stroke="${a[a.length-1]<s.K?"var(--red)":"var(--gold)"}" stroke-width="1.2" opacity=".45"/>`).join("");
+  const med=s.show.map(a=>a[a.length-1]).sort((a,b)=>a-b);const mi=s.show.find(a=>a[a.length-1]===med[Math.floor(med.length/2)]);
+  const months=(W<520?[0,6,12]:[0,3,6,9,12]).map(m=>`<text x="${x(pts*m/12)}" y="${H-8}" text-anchor="${m===0?"start":m===12?"end":"middle"}">${m===0?"Start":m+" Mon."}</text>`).join("");
+  const yS=y(s.K),yM=y(mi[mi.length-1]),sep=Math.abs(yS-yM)<18?(yM>yS?10:-10):0;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<line x1="${mL}" x2="${W-mR}" y1="${yS}" y2="${yS}" stroke="var(--ink)" stroke-dasharray="4 4"/>${paths}<path d="${line(mi)}" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="${mL}" x2="${W-mR}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>${months}<text x="${W-mR+6}" y="${yS+4-sep}" style="fill:var(--ink)">Start</text><text x="${W-mR+6}" y="${yM+4+sep}" style="fill:var(--ink);font-weight:600">Median</text></svg>`;
+}
+
+function position(){
+  const oz=+$("inst").value,K=+$("pk").value,rp=+$("pr").value/100,e=+$("pe").value,st=+$("ps").value,z=+$("pz").value,sp=+$("psp").value,fx=+$("pfx").value||1;
+  const long=st<e,dist=Math.abs(e-st),riskEur=K*rp,riskUsd=riskEur*fx,w=[];
+  let rows=[];
+  if(!dist||!e){$("pres").innerHTML=`<div><span>Einstieg und Stop eintragen</span></div>`;$("pwarn").innerHTML="";return}
+  if((long&&z<=e)||(!long&&z>=e))w.push("Das Ziel liegt auf der falschen Seite des Einstiegs.");
+  const ozMax=riskUsd/(dist+sp);let units,menge;
+  if(oz===1){units=Math.floor(ozMax*10)/10;menge=`${num(units,1)} Unzen`}else{units=Math.floor(ozMax/oz);menge=`${units} Kontrakt${units===1?"":"e"} (${units*oz} Unzen)`}
+  const q=oz===1?units:units*oz,wert=q*e/fx,lev=wert/K,loss=q*(dist+sp)/fx,gain=q*(Math.abs(z-e)-sp)/fx,costs=q*sp/fx;
+  rows=[["Richtung",long?"Long (auf steigend)":"Short (auf fallend)"],["Max. Verlust (Plan)",eur(riskEur)],["Abstand zum Stop",num(dist)+" $"],["Positionsgröße",menge,1],["Positionswert",eur(wert)],["Hebel",num(lev,1)+" : 1"],["Spread-Kosten",eur(costs)],["Verlust, wenn Stop greift",eur(loss)],["Gewinn am Ziel (nach Spread)",eur(gain)],["Chance-Risiko",gain>0?"1 : "+num(gain/loss,1):"–"]];
+  $("pres").innerHTML=rows.map(([a,b,k])=>`<div${k?' class="key"':""}><span>${a}</span><b>${b}</b></div>`).join("");
+  if(oz>1&&units<1){const one=oz*(dist+sp)/fx;w.push(`Für 1 Kontrakt bräuchtest du ${eur(one)} Risiko, das sind ${num(one/K*100,1)} % deines Kontos. Stop enger setzen, mehr Kapital oder CFD nutzen.`)}
+  if(oz===1&&lev>20)w.push("Mehr als 20 : 1 Hebel: Für Privatkunden in der EU ist bei Gold-CFDs bei 20 : 1 Schluss. Stop weiter setzen oder kleinere Position.");
+  if(sp/dist>.15)w.push(`Der Spread frisst ${num(sp/dist*100,0)} % deines Stop-Abstands. Bei so engen Stops gewinnt auf Dauer meist der Broker.`);
+  if(rp>.02)w.push("Mehr als 2 % Risiko pro Trade ist für Daytrading sehr viel.");
+  $("pwarn").innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join("");save();
+}
+
+function day(){
+  const L=[["Asien",1,9,"#8a8378"],["London",9,18,"var(--gold)"],["New York",14,23,"#3c3a36"],["Beste Zeit",14,18,"var(--red)"]];
+  const pc=h=>h/24*100;
+  $("day").innerHTML=L.map(([n,a,b,c])=>`<div class="lane"><span>${n}</span><div class="track"><i style="left:${pc(a)}%;width:${pc(b-a)}%;background:${c}">${a}–${b} Uhr</i></div></div>`).join("")+
+   `<div class="hours"><span></span><div>${[0,6,12,18,24].map(h=>`<em style="left:${pc(h)}%;${h===0?"transform:none":h===24?"transform:translateX(-100%)":""}">${h} Uhr</em>`).join("")}</div></div>`;
+}
+
+const M=[["Gold (XAU/USD)","ca. 0,01–0,02 %","1–2 %","14–18 Uhr","g","gut geeignet, reagiert stark auf US-Daten"],
+["US-Indizes (Nasdaq 100, S&P 500)","sehr gering","1–1,5 %","15:30–18 Uhr","g","gut geeignet"],
+["DAX 40","ca. 1 Punkt","ca. 1 %","9–11 und 15:30–17:30 Uhr","g","gut geeignet"],
+["EUR/USD","sehr gering","0,5–0,7 %","14–17 Uhr","n","geeignet, aber wenig Bewegung"],
+["Große US-Aktien","gering + Ordergebühr","1–3 %","15:30–17:30 Uhr","n","möglich, Gebühren pro Order beachten"],
+["Bitcoin, Krypto","0,05–0,2 %","2–5 %","rund um die Uhr","r","riskant: Sprünge, auch nachts und am Wochenende"],
+["Pennystocks, Meme-Aktien","hoch","5–50 %","–","r","Finger weg: Manipulation, kaum Käufer"]];
+$("markets").innerHTML=M.map(r=>`<tr><td>${r[0]}</td><td data-l="Kosten">${r[1]}</td><td data-l="Bewegung/Tag">${r[2]}</td><td data-l="Beste Zeit">${r[3]}</td><td data-l="Urteil"><span class="v ${r[4]}">${r[5]}</span></td></tr>`).join("");
+const P=[["CFD","bis 20 : 1","Spread, Zinsen über Nacht","Broker ist Gegenpartei, 70–80 % verlieren","g","am einfachsten für kleine Konten"],
+["Knock-out-Zertifikat","frei wählbar","Spread des Emittenten","Totalverlust, wenn die Barriere berührt wird","n","verbreitet in Deutschland, Kurs stellt der Emittent"],
+["Micro-Gold-Future (MGC)","ca. 10–20 : 1","ca. 1–3 $ je Kontrakt und Seite","Verlust kann Konto übersteigen","n","transparent, ab ca. 5.000–10.000 € sinnvoll"],
+["Gold-ETC (z. B. Xetra-Gold)","keiner","Ordergebühr + Spread","Gebühren fressen kleine Gewinne","r","zum Halten gut, fürs Daytrading zu teuer"]];
+$("products").innerHTML=P.map(r=>`<tr><td>${r[0]}</td><td data-l="Hebel">${r[1]}</td><td data-l="Kosten">${r[2]}</td><td data-l="Risiko">${r[3]}</td><td data-l="Urteil"><span class="v ${r[4]}">${r[5]}</span></td></tr>`).join("");
+
+$("presets").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const[w,c,k]=b.dataset.p.split(",");$("win").value=w;$("crv").value=c;$("cost").value=k;update()});
+$("form").addEventListener("input",update);$("form").addEventListener("submit",e=>e.preventDefault());
+$("pform").addEventListener("input",position);$("pform").addEventListener("submit",e=>e.preventDefault());
+const ro=new ResizeObserver(draw);ro.observe($("chart"));
+day();update();position();
+}
+</script>
