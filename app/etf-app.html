@@ -36,10 +36,20 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Instrum
 .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg button{font:600 14px "Instrument Sans",sans-serif;background:none;color:var(--ink);border:0;padding:10px 4px;min-height:44px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.sub label{font-size:13px;font-weight:600;color:var(--mut)}
+.sub input{font:16px "Instrument Sans",sans-serif;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button,.reset{font:500 13px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.reset{justify-self:start}
+.treppe{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.treppe span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
 .chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:500!important}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 .warn{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
@@ -84,6 +94,16 @@ a{color:inherit}
       <label><span class="row">Sparrate pro Monat <b id="vRate"></b></span><input type="range" id="rate" min="25" max="1500" step="25" value="200"></label>
       <label><span class="row">Startbetrag <b id="vStart"></b></span><input type="range" id="start" min="0" max="50000" step="500" value="1000"></label>
       <label><span class="row">Anlagedauer <b id="vJahre"></b></span><input type="range" id="jahre" min="1" max="40" step="1" value="25"></label>
+      <div><div class="row" style="font-weight:600;font-size:15px;margin-bottom:6px">Rate erhöhen</div>
+        <div class="seg r3" id="erhArt"><button type="button" data-v="0" aria-pressed="true">nein</button><button type="button" data-v="1">um %</button><button type="button" data-v="2">um €</button></div>
+        <div id="erhBox" hidden style="margin-top:10px;display:grid;gap:10px">
+          <div class="sub">
+            <label><span>Um <span id="erhEinheit">%</span></span><input type="number" inputmode="decimal" id="erh" min="0" step="any" value="100"></label>
+            <label>Alle … Jahre<input type="number" inputmode="numeric" id="alle" min="1" max="40" value="3"></label>
+            <label>Max. €/Monat<input type="number" inputmode="decimal" id="deckel" min="0" step="any" value="0" placeholder="0 = ohne"></label>
+          </div>
+          <div class="pre"><button type="button" data-p="1,100,3,0">alle 3 J. verdoppeln (100 %)</button><button type="button" data-p="1,5,1,0">+5 % jährlich</button><button type="button" data-p="2,50,2,600">+50 € alle 2 J., max. 600 €</button></div>
+        </div></div>
       <div><div class="row" style="font-weight:600;font-size:15px;margin-bottom:6px">Wie viel Verlust hältst du aus?</div>
         <div class="seg r4" id="risk"><button type="button" data-v="30">-10 %</button><button type="button" data-v="60">-25 %</button><button type="button" data-v="90" aria-pressed="true">-40 %</button><button type="button" data-v="100">alles</button></div></div>
       <div><div class="row" style="font-weight:600;font-size:15px;margin-bottom:6px">Aufbau</div>
@@ -91,6 +111,7 @@ a{color:inherit}
       <label class="chk"><input type="checkbox" id="notg" checked> Notgroschen (3–6 Monatsausgaben) ist da</label>
       <label class="chk"><input type="checkbox" id="schuld"> Ich habe Dispo- oder Kreditkartenschulden</label>
       <div id="warns"></div>
+      <button type="button" class="reset" id="reset">Zurücksetzen</button>
     </form>
   </div>
 </div></div>
@@ -98,6 +119,7 @@ a{color:inherit}
 <div class="band" style="border-top:1px solid var(--line)"><div class="wrap">
   <h2 id="mixTitle">Vorschlag</h2>
   <p class="lead" id="mixLead"></p>
+  <div class="treppe" id="treppe"></div>
   <div class="mix" id="mix"></div>
   <div class="alloc" id="alloc"></div>
 </div></div>
@@ -147,7 +169,16 @@ const eur=x=>Math.round(x).toLocaleString("de-DE")+" €";
 const kEur=x=>x>=1e6?(x/1e6).toLocaleString("de-DE",{maximumFractionDigits:2})+" Mio. €":eur(x);
 const pct=x=>x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
 const $=id=>document.getElementById(id);
-const st={risk:90,v:1,kat:"welt"};
+const DEF={risk:90,v:1,kat:"welt",art:0,rate:200,start:1000,jahre:25,erh:100,alle:3,deckel:0,notg:true,schuld:false};
+const st={...DEF};
+const FELDER=["rate","start","jahre","erh","alle","deckel"];
+try{Object.assign(st,JSON.parse(localStorage.getItem("etf-sparplan")||"{}"))}catch(e){}
+function speichern(){try{localStorage.setItem("etf-sparplan",JSON.stringify(st))}catch(e){}}
+function zuForm(){FELDER.forEach(f=>$(f).value=st[f]);$("notg").checked=st.notg;$("schuld").checked=st.schuld;
+  [["risk","risk"],["var","v"],["erhArt","art"]].forEach(([id,k])=>[...$(id).children].forEach(c=>c.setAttribute("aria-pressed",+c.dataset.v===st[k])));
+  $("erhBox").hidden=!st.art;$("erhEinheit").textContent=st.art===2?"€":"%";}
+function rateIm(j){const n=+$("rate").value;if(!st.art)return n;const e=Math.max(0,+$("erh").value||0),k=Math.floor(j/Math.max(1,+$("alle").value||1)),d=+$("deckel").value||0;
+  const r=st.art===2?n+e*k:n*(1+e/100)**k;return d>0?Math.min(r,d):r}
 
 function plan(){
   const J=+$("jahre").value;let a=st.risk;
@@ -157,25 +188,29 @@ function plan(){
   const ter=teile.reduce((s,[t,p])=>s+BY[t].ter*p,0)/100;
   return{a,teile:teile.filter(x=>x[1]>0),ter};
 }
-function sim(rate,start,J,rPa){const r=(1+rPa/100)**(1/12)-1;let w=start;const out=[start];for(let m=1;m<=J*12;m++){w=w*(1+r)+rate;if(m%12===0)out.push(w)}return out}
+function sim(start,J,rPa){const r=(1+rPa/100)**(1/12)-1;let w=start;const out=[start];for(let m=0;m<J*12;m++){w=w*(1+r)+rateIm(Math.floor(m/12));if((m+1)%12===0)out.push(w)}return out}
 
 function update(){
+  FELDER.forEach(f=>st[f]=+$(f).value);st.notg=$("notg").checked;st.schuld=$("schuld").checked;speichern();
   const rate=+$("rate").value,start=+$("start").value,J=+$("jahre").value,p=plan();
   $("vRate").textContent=eur(rate);$("vStart").textContent=eur(start);$("vJahre").textContent=J+(J===1?" Jahr":" Jahre");$("fJ").textContent=J;
   const mixR=r=>(p.a*r+(100-p.a)*2)/100-p.ter;
-  const S={lo:sim(rate,start,J,mixR(3)),mid:sim(rate,start,J,mixR(6)),hi:sim(rate,start,J,mixR(8))};
-  const paid=Array.from({length:J+1},(_,i)=>start+rate*12*i);
+  const S={lo:sim(start,J,mixR(3)),mid:sim(start,J,mixR(6)),hi:sim(start,J,mixR(8))};
+  const paid=[start];for(let j=0;j<J;j++)paid.push(paid[j]+12*rateIm(j));
+  const ph=[];for(let j=0;j<J;){const r=rateIm(j);let e=j+1;while(e<J&&Math.abs(rateIm(e)-r)<.005)e++;ph.push(`<span>${e>j+1?"J. "+(j+1)+"–"+e:"J. "+(j+1)}: <b>${eur(r)}</b></span>`);j=e}
+  $("treppe").innerHTML=st.art?ph.join(""):"";
   $("fMid").textContent=kEur(S.mid[J]);$("fIn").textContent=kEur(paid[J]);$("fRange").textContent=kEur(S.lo[J])+" – "+kEur(S.hi[J]);
   draw(S,paid,J);
   const w=[];
   if(!$("notg").checked)w.push("Erst den Notgroschen aufbauen. Sonst musst du im Crash verkaufen, wenn etwas kaputtgeht.");
   if($("schuld").checked)w.push("Dispo und Kreditkarte kosten 10–15 % Zinsen, mehr als ETFs bringen. Erst tilgen.");
+  if(st.art&&rateIm(J-1)>3*rate&&!(+$("deckel").value))w.push(`Am Ende wären es ${eur(rateIm(J-1))} im Monat. Passt das zu deinem Einkommen? Tipp: Obergrenze setzen.`);
   if(J<10&&st.risk>p.a)w.push(`Bei ${J} Jahren Anlagedauer ist der Aktienanteil auf ${p.a} % begrenzt.`);
   $("warns").innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join("");
   $("mixTitle").textContent=`${p.a} % Aktien, ${100-p.a} % sicher`;
   $("mixLead").textContent=`Gesamtkosten ca. ${pct(p.ter)} im Jahr. Annahme: Aktien 3/6/8 % p.a., sicherer Teil 2 %. Zwischendurch sind Jahre mit -40 % normal.`;
   $("mix").innerHTML=p.teile.map(([t,a])=>`<div style="width:${a}%;background:${COL[t]}">${a>=12?t+" "+a+" %":""}</div>`).join("");
-  $("alloc").innerHTML=p.teile.map(([t,a])=>{const e=BY[t];return`<div><b>${a} %</b><b>${eur(rate*a/100)}/Monat</b><span><b>${e.t}</b> ${e.n}</span><small>ISIN ${e.isin} · TER ${pct(e.ter)} · ${e.note}</small></div>`}).join("");
+  $("alloc").innerHTML=p.teile.map(([t,a])=>{const e=BY[t];return`<div><b>${a} %</b><b>${eur(rate*a/100)}/Monat${st.art?" (Start)":""}</b><span><b>${e.t}</b> ${e.n}</span><small>ISIN ${e.isin} · TER ${pct(e.ter)} · ${e.note}</small></div>`}).join("");
 }
 
 function draw(S,paid,J){
@@ -199,8 +234,11 @@ function list(){
   $("list").innerHTML=es.map((e,i)=>`<div class="etf"><span class="rk">${i+1}</span><span class="nm"><b>${e.t}</b> ${e.n}<small>${e.isin} · TER ${pct(e.ter)} · ${e.vol} Mrd. € · ${e.pos.toLocaleString("de-DE")} Werte · ${e.ertrag} · ${e.note}</small></span><span class="sc"><b>${e.p}</b> Pkt.</span><span></span><span class="bar"><i style="width:${e.p}%"></i></span></div>`).join("");
 }
 
-function seg(id,key){$(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st[key]=+b.dataset.v;[...$(id).children].forEach(c=>c.setAttribute("aria-pressed",c===b));update()})}
-seg("risk","risk");seg("var","v");
+function seg(id,key){$(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st[key]=+b.dataset.v;zuForm();update()})}
+seg("risk","risk");seg("var","v");seg("erhArt","art");
+$("erhBox").addEventListener("click",ev=>{const b=ev.target.closest("button[data-p]");if(!b)return;const[a,e,al,d]=b.dataset.p.split(",").map(Number);Object.assign(st,{art:a,erh:e,alle:al,deckel:d});zuForm();update()});
+$("reset").addEventListener("click",()=>{Object.assign(st,DEF);zuForm();update()});
+zuForm();
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st.kat=b.dataset.k;list()});
 $("form").addEventListener("input",update);$("form").addEventListener("submit",e=>e.preventDefault());
 const ro=new ResizeObserver(update);ro.observe($("chart"));

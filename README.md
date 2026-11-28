@@ -98,6 +98,8 @@ python etf.py                          # Rangliste: Welt-ETFs, Schwellenländer,
 python etf.py liste --live             # dazu Kursentwicklung 1/3/5 Jahre (Yahoo Finance)
 python etf.py plan                     # Fragen beantworten -> Portfolio-Vorschlag + Sparplan
 python etf.py rechner --rate 200 --jahre 25 --aktien 90
+python etf.py rechner --rate 200 --jahre 18 --erhoehung 100 --alle 3      # alle 3 Jahre verdoppeln
+python etf.py rechner --rate 200 --jahre 24 --erhoehung-euro 50 --alle 2 --max-rate 600
 python etf.py anleitung                # Schritt für Schritt: Depot, Sparplan, typische Fehler
 ```
 

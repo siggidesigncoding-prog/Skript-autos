@@ -6,6 +6,7 @@
   python etf.py liste --kategorie welt
   python etf.py plan               ein paar Fragen -> Portfolio-Vorschlag + Sparplan
   python etf.py rechner --rate 200 --jahre 25
+  python etf.py rechner --rate 200 --jahre 18 --erhoehung 100 --alle 3   (alle 3 Jahre verdoppeln)
   python etf.py anleitung          Schritt für Schritt: so fängst du an
 
 Keine Anlageberatung. Die Fondsdaten (TER, Volumen ...) sind Richtwerte und ändern sich.
@@ -213,27 +214,65 @@ def zeige_liste(kategorie=None, live=False):
 # --------------------------------------------------------------- Planung --- #
 
 
-def sparplan(rate, jahre, rendite_pa, start=0.0, ter=0.0):
+def rate_im_jahr(rate, jahr, erhoehung=0.0, art="prozent", alle=1, deckel=0.0):
+    """Monatsrate im Jahr `jahr` (0 = erstes Jahr) bei Steigerung alle `alle` Jahre.
+
+    art "prozent": +erhoehung % je Schritt (100 = verdoppeln), "euro": +erhoehung € je Schritt.
+    deckel > 0 begrenzt die Rate nach oben.
+    """
+    schritte = jahr // max(1, alle)
+    if art == "euro":
+        neu = rate + erhoehung * schritte
+    else:
+        neu = rate * (1 + erhoehung / 100) ** schritte
+    return min(neu, deckel) if deckel else neu
+
+
+def sparplan(rate, jahre, rendite_pa, start=0.0, ter=0.0, erhoehung=0.0, art="prozent", alle=1, deckel=0.0):
     """Endwert und Einzahlungen bei monatlicher Sparrate (Zinseszins, monatlich)."""
     r = (1 + (rendite_pa - ter) / 100) ** (1 / 12) - 1
-    wert = start
-    for _ in range(jahre * 12):
-        wert = wert * (1 + r) + rate
-    return wert, start + rate * jahre * 12
+    wert, eingezahlt = start, start
+    for m in range(jahre * 12):
+        rt = rate_im_jahr(rate, m // 12, erhoehung, art, alle, deckel)
+        wert = wert * (1 + r) + rt
+        eingezahlt += rt
+    return wert, eingezahlt
 
 
 SICHER_RENDITE = 2.0  # angenommene Rendite des sicheren Teils in % p.a.
 
 
-def zeige_sparplan(rate, jahre, start=0.0, ter=0.2, aktien=100):
+def beschreibe_steigerung(erhoehung, art, alle, deckel):
+    if not erhoehung:
+        return ""
+    schritt = "verdoppelt" if art == "prozent" and erhoehung == 100 else (
+        f"+{euro(erhoehung)}" if art == "euro" else f"+{erhoehung:g} %".replace(".", ","))
+    takt = "jedes Jahr" if alle == 1 else f"alle {alle} Jahre"
+    return f"Rate {schritt} {takt}" + (f", höchstens {euro(deckel)}" if deckel else "")
+
+
+def zeige_sparplan(rate, jahre, start=0.0, ter=0.2, aktien=100, erhoehung=0.0, art="prozent", alle=1, deckel=0.0):
+    stg = (erhoehung, art, alle, deckel)
     print(f"\n📈 Sparplan: {euro(rate)} pro Monat, {jahre} Jahre"
           + (f", Startbetrag {euro(start)}" if start else "")
           + f", {aktien} % Aktien (nach {pct(ter, False)} Kosten)")
-    eingezahlt = start + rate * jahre * 12
+    if erhoehung:
+        print(f"   {beschreibe_steigerung(*stg)}:")
+        phasen, j = [], 0
+        while j < jahre:
+            rt = rate_im_jahr(rate, j, *stg)
+            ende = j + 1
+            while ende < jahre and rate_im_jahr(rate, ende, *stg) == rt:
+                ende += 1
+            phasen.append(f"Jahr {j + 1}–{ende}: {euro(rt)}" if ende > j + 1 else f"Jahr {j + 1}: {euro(rt)}")
+            j = ende
+        for i in range(0, len(phasen), 3):
+            print("     " + " · ".join(phasen[i:i + 3]))
+    _, eingezahlt = sparplan(rate, jahre, 0, start, 0, *stg)
     print(f"   Eingezahlt:                  {euro(eingezahlt):>12}")
     for name, aktien_r in (("schlecht", 3), ("mittel  ", 6), ("gut     ", 8)):
         r = (aktien * aktien_r + (100 - aktien) * SICHER_RENDITE) / 100
-        wert, _ = sparplan(rate, jahre, r, start, ter)
+        wert, _ = sparplan(rate, jahre, r, start, ter, *stg)
         print(f"   Szenario {name} ({pct(r, False):>6} p.a.): {euro(wert):>12}"
               f"   (Gewinn {euro(wert - eingezahlt)})")
     print(f"   Annahme: Aktien 3/6/8 % p.a., sicherer Teil {SICHER_RENDITE:.0f} % p.a. "
@@ -282,6 +321,13 @@ def plan(args):
     jahre = frage("Wie viele Jahre willst du das Geld liegen lassen?", 20, int)
     rate = frage("Wie viel willst du monatlich sparen (€)?", 150, float)
     start = frage("Startbetrag, den du einmalig anlegen willst (€)?", 0, float)
+    erh, art, alle, deckel = 0.0, "prozent", 1, 0.0
+    if frage("Willst du die Rate regelmäßig erhöhen? (j/n)", "n").lower().startswith("j"):
+        art = "euro" if frage("Erhöhung in Prozent oder Euro? (p/e)", "p").lower().startswith("e") else "prozent"
+        erh = frage("Um wie viel " + ("€" if art == "euro" else "% (100 = verdoppeln)") + " je Erhöhung?",
+                    50 if art == "euro" else 10, float)
+        alle = frage("Alle wie viele Jahre?", 1, int)
+        deckel = frage("Höchstens wie viel € pro Monat? (0 = keine Grenze)", 0, float)
     print("\nWie gehst du mit Verlusten um?")
     for k, (a, txt) in PROFILE.items():
         print(f"  {k}) {txt}  → {a} % Aktien")
@@ -303,7 +349,7 @@ def plan(args):
         print(f"   {anteil:>3} %  {euro(rate * anteil / 100):>7}/Monat  {e.kuerzel:<5} {e.name}  ({e.isin})")
     ter = sum(nach_ticker[t].ter * a for t, a in teile) / 100
     print(f"   Gesamtkosten ca. {pct(ter, False)} pro Jahr")
-    zeige_sparplan(rate, jahre, start, ter, aktien)
+    zeige_sparplan(rate, jahre, start, ter, aktien, erh, art, alle, deckel)
     print("\nNächste Schritte: python etf.py anleitung")
 
 
@@ -362,6 +408,10 @@ def main(argv=None):
     r.add_argument("--jahre", type=int, default=20)
     r.add_argument("--start", type=float, default=0, help="Startbetrag in €")
     r.add_argument("--aktien", type=int, default=100, help="Aktienanteil in %% (Rest sicher)")
+    r.add_argument("--erhoehung", type=float, default=0, help="Rate je Schritt erhöhen (Prozent, 100 = verdoppeln)")
+    r.add_argument("--erhoehung-euro", type=float, default=0, help="Rate je Schritt um feste € erhöhen")
+    r.add_argument("--alle", type=int, default=1, help="Erhöhung alle N Jahre (Standard 1)")
+    r.add_argument("--max-rate", type=float, default=0, help="Obergrenze der Monatsrate in €")
     sub.add_parser("anleitung", help="Schritt-für-Schritt-Anleitung")
     a = p.parse_args(argv)
 
@@ -373,7 +423,9 @@ def main(argv=None):
         except (KeyboardInterrupt, EOFError):
             print("\nAbgebrochen.")
     elif a.befehl == "rechner":
-        zeige_sparplan(a.rate, a.jahre, a.start, aktien=a.aktien)
+        art = "euro" if a.erhoehung_euro else "prozent"
+        zeige_sparplan(a.rate, a.jahre, a.start, aktien=a.aktien,
+                       erhoehung=a.erhoehung_euro or a.erhoehung, art=art, alle=a.alle, deckel=a.max_rate)
     elif a.befehl == "anleitung":
         print(ANLEITUNG)
 

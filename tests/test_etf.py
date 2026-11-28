@@ -36,3 +36,14 @@ def test_portfolio_summe_100():
     for aktien in (30, 60, 90, 100):
         for einfach in (True, False):
             assert sum(a for _, a in etf.portfolio_vorschlag(aktien, einfach)) == 100
+
+
+def test_rate_verdoppeln_alle_3_jahre():
+    assert [etf.rate_im_jahr(200, j, 100, "prozent", 3) for j in (0, 2, 3, 6, 9)] == [200, 200, 400, 800, 1600]
+    assert etf.rate_im_jahr(200, 9, 100, "prozent", 3, deckel=1000) == 1000
+    assert etf.rate_im_jahr(200, 4, 50, "euro", 2) == 300
+
+
+def test_sparplan_mit_steigerung_eingezahlt():
+    _, eingezahlt = etf.sparplan(200, 6, 6, erhoehung=100, art="prozent", alle=3)
+    assert eingezahlt == 200 * 36 + 400 * 36
